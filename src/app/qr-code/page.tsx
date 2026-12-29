@@ -6,11 +6,16 @@ import QRCode from 'qrcode'
 import { ArrowDownToLine, ArrowLeft, Box, Check, LoaderCircle, QrCode, ShieldCheck } from 'lucide-react'
 import { DEFAULT_OPTIONS } from '../../shared/types'
 import type { ConversionResult, WorkerResponse } from '../../shared/types'
+import { buildPixPayload } from '../../core/pix'
+import type { PixInput, PixKeyType } from '../../core/pix'
 
 const qrOptions = { errorCorrectionLevel: 'M' as const, margin: 4, color: { dark: '#000000', light: '#ffffff' } }
 
 export default function QrCodePage() {
   const [value, setValue] = useState('')
+  const [mode, setMode] = useState<'text' | 'pix'>('text')
+  const [pix, setPix] = useState<PixInput>({ keyType: 'cpf', key: '', name: '', city: '', amount: '' })
+  const [payload, setPayload] = useState('')
   const [width, setWidth] = useState(100)
   const [thickness, setThickness] = useState(3)
   const [preview, setPreview] = useState('')
@@ -32,28 +37,40 @@ export default function QrCodePage() {
       setResult(data.result); setError('')
     }
     instance.onerror = () => { setBusy(false); setError('O motor 3D não pôde iniciar. Recarregue a página e tente novamente.') }
-    return () => { instance.terminate(); worker.current = null }
+    return () => { sequence.current++; instance.terminate(); worker.current = null }
   }, [])
 
+  function invalidate() {
+    sequence.current++
+    setPreview(''); setSvg(''); setResult(null); setPayload(''); setBusy(false); setError(''); setNotice('')
+  }
+
+  function changePix<K extends keyof PixInput>(key: K, next: PixInput[K]) {
+    invalidate()
+    setPix((current) => ({ ...current, [key]: next }))
+  }
+
   async function generate() {
-    const text = value.trim()
-    if (!text) { setError('Digite um texto ou link para gerar o QR Code.'); return }
     if (!Number.isFinite(width) || width <= 0 || width > 10000 || !Number.isFinite(thickness) || thickness <= 0 || thickness > 10000) { setError('Informe largura e espessura maiores que zero e até 10.000 mm.'); return }
     setBusy(true); setError(''); setNotice(''); setResult(null)
     const id = ++sequence.current
     try {
-      const dataUrl = await QRCode.toDataURL(text, { ...qrOptions, width: 512 })
+      const text = mode === 'pix' ? buildPixPayload(pix) : value.trim()
+      if (!text) throw new Error('Digite um texto ou link para gerar o QR Code.')
+      const modules = QRCode.create(text, { errorCorrectionLevel: 'M' }).modules.size
+      const dataUrl = await QRCode.toDataURL(text, { ...qrOptions, scale: 8 })
       const vector = await QRCode.toString(text, { ...qrOptions, type: 'svg' })
-      const response = await fetch(dataUrl)
-      const bitmap = await createImageBitmap(await response.blob())
+      if (id !== sequence.current) return
+      setPreview(dataUrl); setSvg(vector); setPayload(mode === 'pix' ? text : '')
+      const bitmap = await createImageBitmap(dataUrlBlob(dataUrl))
+      if (id !== sequence.current) { bitmap.close(); return }
       const canvas = document.createElement('canvas')
       canvas.width = bitmap.width; canvas.height = bitmap.height
       const context = canvas.getContext('2d', { willReadFrequently: true })
       if (!context) throw new Error('Não foi possível preparar a imagem do QR Code.')
       context.drawImage(bitmap, 0, 0); bitmap.close()
       const pixels = context.getImageData(0, 0, canvas.width, canvas.height)
-      setPreview(dataUrl); setSvg(vector)
-      worker.current?.postMessage({ id, image: { width: canvas.width, height: canvas.height, data: pixels.data }, options: { ...DEFAULT_OPTIONS, mode: 'dark', width, thickness, simplify: 0, base: true, baseThickness: 1, baseMargin: 2 } })
+      worker.current?.postMessage({ id, image: { width: canvas.width, height: canvas.height, data: pixels.data }, options: { ...DEFAULT_OPTIONS, mode: 'dark', width, thickness, simplify: 0, base: true, baseThickness: 1, baseMargin: Math.max(2, width * 4 / modules) } })
     } catch (failure) {
       if (id === sequence.current) { setBusy(false); setError(failure instanceof Error ? failure.message : 'Não foi possível gerar o QR Code.') }
     }
@@ -75,21 +92,35 @@ export default function QrCodePage() {
       <div className="qr-heading"><div className="eyebrow"><span /> NOVA FERRAMENTA</div><h1>Seu dado, em três formatos<span>.</span></h1><p>Gere um QR Code e baixe como imagem, vetor ou peça para impressão 3D.</p></div>
       <div className="qr-layout">
         <section className="qr-form-card">
-          <label className="qr-input-label" htmlFor="qr-data">Texto ou link</label>
-          <textarea id="qr-data" value={value} onChange={(event) => setValue(event.target.value)} placeholder="Cole um link ou digite qualquer texto" maxLength={2953} rows={5} />
-          <small>O conteúdo fica no seu navegador. Textos muito longos podem exceder o limite do QR Code.</small>
-          <div className="qr-dimensions"><label>Largura do STL <div><input aria-label="Largura do STL" type="number" min="10" max="500" step="1" value={width} onChange={(event) => setWidth(Number(event.target.value))} /><span>mm</span></div></label><label>Espessura do STL <div><input aria-label="Espessura do STL" type="number" min="0.5" max="20" step="0.5" value={thickness} onChange={(event) => setThickness(Number(event.target.value))} /><span>mm</span></div></label></div>
+          <div className="select-field qr-mode"><label htmlFor="qr-mode">Tipo de QR Code</label><select id="qr-mode" value={mode} onChange={(event) => { invalidate(); setMode(event.target.value as 'text' | 'pix') }}><option value="text">Texto / link / Pix Copia e Cola</option><option value="pix">Pix com chave</option></select></div>
+          {mode === 'text' ? <>
+            <label className="qr-input-label" htmlFor="qr-data">Texto ou link</label>
+            <textarea id="qr-data" value={value} onChange={(event) => { invalidate(); setValue(event.target.value) }} placeholder="Cole um link, texto ou Pix Copia e Cola completo" maxLength={2953} rows={5} />
+            <small>Para uma chave Pix avulsa, selecione “Pix com chave”. Colar só a chave aqui gera um QR de texto, que o banco não reconhece como pagamento.</small>
+          </> : <div className="qr-pix-fields">
+            <div className="select-field"><label htmlFor="pix-key-type">Tipo de chave Pix</label><select id="pix-key-type" value={pix.keyType} onChange={(event) => { invalidate(); setPix((current) => ({ ...current, keyType: event.target.value as PixKeyType, key: '' })) }}><option value="cpf">CPF</option><option value="cnpj">CNPJ</option><option value="email">E-mail</option><option value="phone">Telefone</option><option value="random">Chave aleatória</option></select></div>
+            <label className="qr-input-label">Chave Pix<input value={pix.key} onChange={(event) => changePix('key', event.target.value)} placeholder={pix.keyType === 'phone' ? '+5511999999999' : 'Chave cadastrada no seu banco'} maxLength={90} spellCheck={false} autoCapitalize="none" /></label>
+            {pix.keyType === 'phone' ? <small>Inclua + e o código do país: +55 para o Brasil.</small> : null}
+            <label className="qr-input-label">Nome do recebedor<input value={pix.name} onChange={(event) => changePix('name', event.target.value)} placeholder="Nome ou razão social" maxLength={25} /></label>
+            <label className="qr-input-label">Cidade do recebedor<input value={pix.city} onChange={(event) => changePix('city', event.target.value)} placeholder="Ex.: São Paulo" maxLength={15} /></label>
+            <label className="qr-input-label">Valor do Pix (opcional)<input value={pix.amount} onChange={(event) => changePix('amount', event.target.value)} placeholder="Ex.: 25,50" inputMode="decimal" maxLength={13} /></label>
+            <small>Deixe o valor em branco para o pagador preencher. O banco consulta a chave cadastrada para identificar o recebedor.</small>
+          </div>}
+          <div className="qr-dimensions"><label>Largura do STL <div><input aria-label="Largura do STL" type="number" min="10" max="500" step="1" value={width} onChange={(event) => { invalidate(); setWidth(Number(event.target.value)) }} /><span>mm</span></div></label><label>Espessura do STL <div><input aria-label="Espessura do STL" type="number" min="0.5" max="20" step="0.5" value={thickness} onChange={(event) => { invalidate(); setThickness(Number(event.target.value)) }} /><span>mm</span></div></label></div>
           <p className="qr-hint"><Box size={14} />O STL terá uma placa plana e os módulos escuros em relevo.</p>
+          <small>A largura é a do desenho. A placa acrescenta uma borda livre ao redor do QR Code.</small>
           {error ? <p className="qr-error" role="alert">{error}</p> : null}
           {notice ? <p className="qr-notice" role="status"><Check size={14} />{notice}</p> : null}
-          <button className="button primary qr-generate" onClick={generate} disabled={busy || !value.trim()}>{busy ? <LoaderCircle size={16} className="spin" /> : <QrCode size={16} />}Gerar QR Code</button>
+          <button className="button primary qr-generate" onClick={generate} disabled={busy || (mode === 'text' ? !value.trim() : !pix.key.trim() || !pix.name.trim() || !pix.city.trim())}>{busy ? <LoaderCircle size={16} className="spin" /> : <QrCode size={16} />}Gerar QR Code</button>
           <div className="privacy-note"><ShieldCheck size={17} /><span>Seu conteúdo é processado somente neste navegador.</span></div>
         </section>
         <section className="qr-preview-card" aria-label="Prévia e downloads">
           <div className="qr-preview-top"><strong>Prévia do QR Code</strong><span className={`preview-status ${preview ? 'ready' : ''}`}><span />{preview ? 'Pronto para baixar' : 'Aguardando conteúdo'}</span></div>
           <div className="qr-preview-area">{preview ? <img src={preview} alt="Prévia do QR Code gerado" /> : <div><QrCode size={42} strokeWidth={1.2} /><span>Seu código aparecerá aqui</span></div>}</div>
           <div className="qr-downloads"><button className="button secondary" disabled={!preview} onClick={() => download('png')}><ArrowDownToLine size={15} />PNG</button><button className="button secondary" disabled={!svg} onClick={() => download('svg')}><ArrowDownToLine size={15} />SVG</button><button className="button primary" disabled={!result || busy} onClick={() => download('stl')}><Box size={15} />{busy ? 'Gerando STL…' : 'STL'}</button></div>
+          {payload ? <div className="qr-payload"><label className="qr-input-label" htmlFor="pix-payload">Pix Copia e Cola gerado</label><textarea id="pix-payload" value={payload} readOnly rows={4} onFocus={(event) => event.target.select()} /><small>Selecione para copiar. Confira o recebedor no aplicativo do banco antes de confirmar o pagamento.</small></div> : null}
           <small className="qr-export-note">SVG e PNG ficam prontos na geração. O STL é calculado localmente.</small>
+          <small className="qr-export-note">Para leitura do STL impresso, use base clara e módulos escuros. Teste a leitura antes de produzir a peça final.</small>
         </section>
       </div>
     </main>

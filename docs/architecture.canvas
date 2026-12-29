@@ -37,7 +37,7 @@
       "y": 0,
       "width": 470,
       "height": 210,
-      "text": "# Contorno Studio\nImagem → contorno → SVG ou STL\n\nNext.js + React + TypeScript + Tailwind\nSite: contorno-studio.vercel.app\nDetalhes em [[Produto]] e [[Arquitetura]].",
+      "text": "# Contorno Studio\nImagem → contorno → SVG ou STL\nTexto / Pix → QR Code → PNG, SVG ou STL\n\nNext.js + React + TypeScript + Tailwind\nSite: contorno-studio.vercel.app\nDetalhes em [[Produto]] e [[Arquitetura]].",
       "color": "5"
     },
     {
@@ -65,7 +65,7 @@
       "y": 400,
       "width": 470,
       "height": 260,
-      "text": "## UI e decodificação\nContornoStudio.tsx + image.ts\n\nUpload/drop e Canvas RGBA\nRedução proporcional até 2048 px\nOriginal, vetor e prévia 3D\nDebounce 220 ms; exportação só atualizada"
+      "text": "## UI e decodificação\nContornoStudio.tsx + image.ts\nQR: app/qr-code/page.tsx + core/pix.ts\n\nUpload/drop e Canvas RGBA até 2048 px\nTexto ou BR Code Pix → qrcode → PNG/SVG\nQR raster → worker para STL\nIDs invalidam exportações antigas"
     },
     {
       "id": "2000000000000002",

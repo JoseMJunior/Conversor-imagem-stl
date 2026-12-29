@@ -182,6 +182,13 @@ i { width: 2px; height: 2px; border-radius: 50%; background: #667571; display: i
 .qr-input-label, .qr-dimensions label { color: #c4cccc; font-size: 11px; display: flex; flex-direction: column; gap: 8px; }
 .qr-form-card textarea { width: 100%; margin-top: 9px; resize: vertical; min-height: 110px; border: 1px solid #384044; border-radius: 6px; padding: 12px; background: #20262a; color: #e1e6e3; font-size: 12px; line-height: 1.6; }
 .qr-form-card textarea::placeholder { color: #6f7a7e; }
+.qr-mode { margin-bottom: 18px; }
+.qr-pix-fields { display: flex; flex-direction: column; gap: 14px; }
+.qr-pix-fields input { min-width: 0; width: 100%; border: 1px solid #384044; border-radius: 5px; padding: 10px; background: #20262a; color: #e1e6e3; }
+.qr-pix-fields small, .qr-payload small { color: #91a494; font-size: 10px; line-height: 1.6; }
+.qr-payload { margin-top: 20px; }
+.qr-payload textarea { width: 100%; margin: 9px 0; padding: 10px; resize: vertical; border: 1px solid #384044; border-radius: 5px; background: #20262a; color: #e1e6e3; font-size: 11px; overflow-wrap: anywhere; }
+textarea:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
 .qr-form-card > small, .qr-export-note { display: block; color: #7d898d; font-size: 9px; line-height: 1.6; margin-top: 7px; }
 .qr-dimensions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 23px; }
 .qr-dimensions label > div { display: flex; align-items: center; height: 36px; border: 1px solid #384044; border-radius: 5px; padding: 0 10px; background: #20262a; gap: 6px; }

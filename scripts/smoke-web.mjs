@@ -4,6 +4,7 @@ import { resolve, join } from 'node:path'
 import { strict as assert } from 'node:assert'
 import { spawn } from 'node:child_process'
 import { STLLoader } from 'three/addons/loaders/STLLoader.js'
+import QRCode from 'qrcode'
 
 const site = process.env.TEST_URL || 'http://127.0.0.1:3010'
 const output = resolve('test-results/web')
@@ -165,10 +166,50 @@ try {
   await page.getByRole('button', { name: 'STL', exact: true }).click()
   const qrStl = await qrStlDownload
   assert.ok(qrStl.suggestedFilename().endsWith('.stl'))
+  await page.getByLabel('Tipo de QR Code', { exact: true }).selectOption('pix')
+  assert.equal(await page.getByRole('button', { name: 'PNG', exact: true }).isEnabled(), false)
+  await page.getByLabel('Tipo de chave Pix').selectOption('phone')
+  await page.getByLabel('Chave Pix', { exact: true }).fill('11999999999')
+  await page.getByLabel('Nome do recebedor', { exact: true }).fill('Fulano de Tal')
+  await page.getByLabel('Cidade do recebedor', { exact: true }).fill('BRASILIA')
+  await page.getByRole('button', { name: 'Gerar QR Code' }).click()
+  await page.getByRole('alert').filter({ hasText: 'código do país' }).waitFor()
+  assert.equal(await page.getByRole('button', { name: 'PNG', exact: true }).isEnabled(), false)
+  await page.getByLabel('Tipo de chave Pix').selectOption('random')
+  await page.getByLabel('Chave Pix', { exact: true }).fill('123e4567-e12b-12d1-a456-426655440000')
+  await page.getByRole('button', { name: 'Gerar QR Code' }).click()
+  await page.getByLabel('Pix Copia e Cola gerado').waitFor()
+  // Published fictitious BCB vector; compare the full payload and exported QR,
+  // so encoding only the naked key cannot pass this regression.
+  const officialPix = '00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D'
+  assert.equal(await page.getByLabel('Pix Copia e Cola gerado').inputValue(), officialPix)
+  const pixSvgDownload = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'SVG', exact: true }).click()
+  const pixSvgPath = join(output, 'pix-ficticio.svg')
+  await (await pixSvgDownload).saveAs(pixSvgPath)
+  assert.equal(await readFile(pixSvgPath, 'utf8'), await QRCode.toString(officialPix, { errorCorrectionLevel: 'M', margin: 4, color: { dark: '#000000', light: '#ffffff' }, type: 'svg' }))
+  const pixStlDownload = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'STL', exact: true }).click()
+  const pixStlPath = join(output, 'pix-ficticio.stl')
+  await (await pixStlDownload).saveAs(pixStlPath)
+  const pixStlBytes = await readFile(pixStlPath)
+  assert.equal(pixStlBytes.length, 84 + pixStlBytes.readUInt32LE(80) * 50)
+  await page.screenshot({ path: join(output, '06-pix-mobile.png'), fullPage: true })
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'O Pix móvel não deve ter rolagem horizontal')
+  await page.getByLabel('Valor do Pix (opcional)').fill('25,50')
+  for (const format of ['PNG', 'SVG', 'STL']) assert.equal(await page.getByRole('button', { name: format, exact: true }).isEnabled(), false)
+  await page.getByRole('button', { name: 'Gerar QR Code' }).click()
+  await page.getByLabel('Pix Copia e Cola gerado').waitFor()
+  assert.match(await page.getByLabel('Pix Copia e Cola gerado').inputValue(), /540525\.50/)
+  // Editing during STL generation must invalidate the worker's eventual response.
+  await page.getByLabel('Chave Pix', { exact: true }).fill('chave-invalida')
+  await page.getByRole('button', { name: 'Gerar QR Code' }).click()
+  await page.getByRole('alert').filter({ hasText: 'chave aleatória completa' }).waitFor()
+  assert.equal(await page.getByRole('button', { name: 'STL', exact: true }).isEnabled(), false)
   assert.deepEqual(errors, [])
   assert.deepEqual(uploads, [], 'Imagens e modelos devem permanecer no navegador')
   const report = { site, framework: 'Next.js', errors, uploads, stlBytes: stl.length, svgBytes: svg.length,
-    checks: ['example', 'png-jpg-webp-upload', 'downsample', 'alpha-and-holes', 'dimensions', 'base', 'download-stl-roundtrip', 'stable-export-coordinates', 'download-svg', 'tabs', 'invalid-dimensions', 'corrupt-image', 'drag-drop', 'rotate-zoom', 'mobile', 'wasm-failure-recovery', 'qr-png-svg-stl', 'no-image-network-uploads'] }
+    checks: ['example', 'png-jpg-webp-upload', 'downsample', 'alpha-and-holes', 'dimensions', 'base', 'download-stl-roundtrip', 'stable-export-coordinates', 'download-svg', 'tabs', 'invalid-dimensions', 'corrupt-image', 'drag-drop', 'rotate-zoom', 'mobile', 'wasm-failure-recovery', 'qr-png-svg-stl', 'pix-official-payload-and-svg', 'pix-stl', 'pix-validation-and-invalidation', 'no-image-network-uploads'] }
   await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2))
   console.log(JSON.stringify(report, null, 2))
 } finally {

@@ -12,6 +12,7 @@ invalidate_when: "Um requisito novo contrariar uma decisão ou a implementação
 | --- | --- | --- |
 | Aplicação web Next.js na Vercel | Pedido do usuário substituiu o programa Windows inicial; App Router e `vercel.json` existem no checkout. | Houver novo pedido de desktop ou outra hospedagem. |
 | Conversão no navegador | Privacidade dos arquivos e ausência de custos por conversão; Canvas + worker + WASM. | Um requisito exigir processamento remoto, com autorização e revisão de privacidade. |
+| Pix estático como modo explícito | Chave em QR de texto não contém os campos de pagamento. Montagem BR Code local, sem dependência nova ou acesso bancário. | Houver pedido de cobrança dinâmica, consulta/registro de chaves ou confirmação de recebimento. |
 | Contorno extrudado, sem reconstrução IA | Logos/desenhos e SVG em uma cor foram escolhidos no escopo. | O usuário pedir relevo fotográfico, multicores ou objeto completo. |
 | Worker e IDs de requisição | Processamento pesado separado da UI; resultado só exportável quando corresponde às opções atuais. | Mudar concorrência/cancelamento ou mover a conversão. |
 | Manifold para sólidos e união da base | Preserva furos e produz união geométrica; não basta concatenar malhas sobrepostas. | Trocar biblioteca ou contratos de exportação, com testes de fechamento/volume. |

@@ -8,6 +8,19 @@ invalidate_when: "Novas alterações ou verificações tornarem o estado abaixo 
 
 # Histórico
 
+## 2026-12-28 — QR Pix com chave e dados de pagamento
+
+- Relato: chave Pix colocada em texto/link não foi reconhecida pelo banco. Inspeção confirmou `QRCode.toDataURL` recebendo a chave como texto puro. Consultados os manuais de Padrões para Iniciação do Pix (§2.6) e BR Code (§2.1) do Banco Central.
+- Adicionado modo **Pix com chave** com tipo/chave, nome, cidade e valor opcional; geração local de BR Code estático em `src/core/pix.ts`, Pix Copia e Cola selecionável e exportações PNG/SVG/STL do mesmo conteúdo. Não há consulta bancária, registro de chave, persistência ou dependência nova.
+- Campos e dimensões editados invalidam arquivos e respostas assíncronas antigas. QR raster usa escala inteira; placa STL preserva uma borda livre mínima de 4 módulos/2 mm. Interface orienta contraste e leitura da peça impressa.
+- Regressões usam o vetor público fictício do BCB (CRC `1D3D`), normalização de tipos de chave/acentos/pontuação, valor opcional/inválido e rejeição de campos incorretos. E2E ampliado com payload oficial, SVG codificando o conteúdo completo, STL Pix, mobile e invalidação por edição.
+- `npm test`: 43 testes passaram após revisão de pontuação de nomes e formato de e-mail; saída 0, com aviso do Vitest sobre fechamento de servidores Vite após timeout. Primeira execução teve 41 testes aprovados antes desses dois casos adicionais. `npm run typecheck`: sem erros. `npm run build`: build final de produção concluído, incluindo checagem TypeScript e rota `/qr-code`.
+- Primeira tentativa do E2E ampliado parou ao localizar o seletor de modo por seu rótulo exato. Os dois seletores passaram a usar `label` associado explicitamente por `htmlFor`/`id`; build repetido com sucesso. `npm run test:e2e`: nova execução passou com `pix-official-payload-and-svg`, `pix-stl` e `pix-validation-and-invalidation`, sem erros de página ou requisições POST/PUT/PATCH no fluxo monitorado. Captura móvel inspecionada e sem rolagem horizontal; SVG baixado comparado ao QR do payload oficial completo.
+- `npm run memory:check-docs`: 10 documentos/Canvas válidos. A tentativa de sincronização no sandbox recebeu `EPERM` no vault; com acesso ampliado autorizado, `memory:sync` atualizou e releu os arquivos gerenciados e o Canvas; `memory:check` confirmou 0 diferenças. Fluxo repetido após o registro dos resultados finais.
+- `git diff --check`: sem erros de whitespace.
+- Conferência local não equivale a teste em aplicativo bancário ou impressão física.
+- Sem commit, push ou deploy.
+
 ## 2026-12-28 — Gerador local de QR Code
 
 - Adicionada a rota `/qr-code`, acessível pelo conversor, com entrada de texto/link, prévia e downloads PNG, SVG e STL. O STL extruda os módulos escuros sobre uma placa plana com dimensões configuráveis, reutilizando o worker e exportador existentes.

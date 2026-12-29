@@ -34,7 +34,11 @@ flowchart LR
 
 ## Ferramenta de QR Code
 
-`src/app/qr-code/page.tsx` fornece a segunda área de criação. A biblioteca `qrcode` gera PNG e SVG no navegador a partir do texto/link. Para STL, a página lê o PNG em um Canvas e reutiliza `conversion.worker.ts` com detecção de tons escuros e opções geométricas locais. A conversão cria os módulos elevados sobre uma placa de 1 mm com margem de 2 mm; largura e relevo são configuráveis. O STL é exportado pelo mesmo `core/export.ts` e segue a convenção de coordenadas em milímetros.
+`src/app/qr-code/page.tsx` fornece a segunda área de criação. A biblioteca `qrcode` gera PNG e SVG no navegador a partir do texto/link ou payload Pix. PNG usa escala inteira de 8 pixels por módulo; PNG/SVG preservam margem de 4 módulos. Para STL, a página lê o PNG em um Canvas e reutiliza `conversion.worker.ts` com detecção de tons escuros e opções geométricas locais. A conversão cria os módulos elevados sobre uma placa de 1 mm, com margem de pelo menos 4 módulos e nunca inferior a 2 mm; largura do desenho e relevo são configuráveis. O STL é exportado pelo mesmo `core/export.ts` e segue a convenção de coordenadas em milímetros.
+
+`src/core/pix.ts` monta BR Code estático local por campos TLV: formato 00, arranjo/chave em 26, categoria 52, moeda BRL 53, valor opcional 54, país 58, nome 59, cidade 60, referência `***` em 62-05 e CRC16 em 63 (incluindo o sufixo `6304` no cálculo). Nome/cidade removem acentos e respeitam 25/15 caracteres; telefone exige DDI com `+`, CPF/CNPJ removem pontuação, e-mail e chave aleatória são normalizados. A validação é de formato, sem consulta ao DICT ou prova de cadastro/titularidade.
+
+Referências consultadas: [Manual de Padrões para Iniciação do Pix, seção 2.6](https://www.bcb.gov.br/content/estabilidadefinanceira/pix/Regulamento_Pix/II_ManualdePadroesparaIniciacaodoPix.pdf) e [Manual BR Code, seção 2.1](https://www.bcb.gov.br/content/estabilidadefinanceira/spb_docs/ManualBRCode.pdf). O teste usa o vetor público fictício com CRC `1D3D`. Ao editar dados, modo ou dimensões, a página limpa os arquivos e incrementa o ID para ignorar respostas antigas, inclusive durante a geração assíncrona. PNG/SVG ficam disponíveis mesmo se o motor STL falhar.
 
 Nenhum conteúdo do QR ou arquivo gerado é enviado a uma API. O limite de dados é validado pela biblioteca QR durante a geração; textos longos podem não caber.
 
@@ -44,6 +48,7 @@ Nenhum conteúdo do QR ou arquivo gerado é enviado a uma API. O limite de dados
 | --- | --- | --- |
 | Página | `src/app/page.tsx`, `layout.tsx`, `globals.css` | Entrada App Router, metadados, idioma e estilos responsivos. |
 | QR Code | `src/app/qr-code/page.tsx` | Entrada de texto/link, geração PNG/SVG local, adaptação para raster e exportação STL via worker. |
+| Pix | `src/core/pix.ts` | Normalização dos campos e montagem BR Code estático com valor opcional e checksum CRC16. |
 | Estado/UI | `src/components/ContornoStudio.tsx` | Upload/drop, opções, abas, mensagens, debounce de 220 ms, controle de resultados atuais e download por Blob. |
 | Imagem | `src/components/image.ts` | Extensão/tamanho, decode, redução proporcional, Canvas e raster RGBA; criação/liberação de URL local. |
 | Worker | `src/components/conversion.worker.ts` | Inicialização sob demanda do WASM, recuperação de falhas, mensagens com ID e transferência dos buffers de malha. |

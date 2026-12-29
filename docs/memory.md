@@ -55,3 +55,11 @@ invalidate_when: "Mudarem buffers, loader WASM, pipeline, política de privacida
 - `last_verified`: 2026-12-28 por inspeção; confirmar com os checks registrados no histórico desta entrega.
 - `invalidate_when`: mudar a ferramenta QR, a geração/exportação, o worker ou a fronteira de privacidade.
 - Regra: não enviar o texto do QR para serviços remotos; preservar rasterização e exportação no navegador.
+
+## Chave Pix avulsa não é um payload de pagamento
+
+- `source`: `src/core/pix.ts`, `src/app/qr-code/page.tsx`, `tests/pix.test.ts`, `scripts/smoke-web.mjs`.
+- `evidence`: geração genérica codifica texto; Pix estático monta BR Code completo e tem regressão pelo vetor público fictício do Banco Central, inclusive CRC `1D3D`. O histórico informa a execução real dos checks.
+- `last_verified`: 2026-12-28 por inspeção e testes locais; sem validação em aplicativo bancário ou impressora.
+- `invalidate_when`: mudar campos Pix/CRC, normalização, biblioteca QR ou controle de resultados atuais.
+- Regra: nunca tratar CPF, telefone, e-mail ou chave aleatória isolados como QR de pagamento. Usar o modo Pix com nome/cidade ou o Pix Copia e Cola completo; verificar cadastro no banco. Ao editar, invalidar PNG, SVG e STL e ignorar respostas de gerações antigas.

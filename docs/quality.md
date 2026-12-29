@@ -1,6 +1,6 @@
 ---
 type: reference
-source: "package.json; tests/conversion.test.ts; scripts/smoke-web.mjs; scripts/sync-memory.test.mjs"
+source: "package.json; tests/conversion.test.ts; tests/qrcode.test.ts; tests/pix.test.ts; scripts/smoke-web.mjs; scripts/sync-memory.test.mjs"
 evidence: "Inventário de checks existentes; resultados de execução ficam no histórico."
 last_verified: 2026-12-28
 invalidate_when: "Mudarem scripts, ambientes, cenários ou critérios de aceite."
@@ -11,9 +11,9 @@ invalidate_when: "Mudarem scripts, ambientes, cenários ou critérios de aceite.
 | Comando | O que verifica | Quando usar |
 | --- | --- | --- |
 | `npm run typecheck` | Tipos TypeScript. | Alterações de TS/TSX ou contratos. |
-| `npm test` | 14 cenários: geometria, furos/ilhas, escala, base, STL reimportado, isolamento da prévia, entradas inválidas, conversões repetidas, matriz QR e saída SVG para conteúdos diferentes. | Mudanças de conversão/exportação ou dependências relacionadas. |
+| `npm test` | Geometria, furos/ilhas, escala, base, STL reimportado, isolamento da prévia, entradas inválidas, matriz QR e SVG; Pix com vetor oficial/CRC, formatos de chave, nome/cidade, valor opcional e entradas inválidas. | Mudanças de conversão/exportação, Pix ou dependências relacionadas. |
 | `npm run build` | Build de produção Next.js, geração WASM e checagem integrada de tipos. | Mudanças de UI, assets, rotas, config ou preparação para publicação. |
-| `npm run test:e2e` | Chrome, upload/drop PNG/JPG/WebP, dimensões, prévia/base, downloads, falhas de imagem/WASM, mobile e ausência de POST/PUT/PATCH no fluxo monitorado. | Mudanças de UI/worker/exportação; exige build e Chrome instalado, usa porta 3010. |
+| `npm run test:e2e` | Chrome, upload/drop PNG/JPG/WebP, dimensões, prévia/base, downloads, falhas de imagem/WASM, mobile; Pix com vetor oficial, SVG codificando o payload completo, STL, erros e invalidação por edição; ausência de POST/PUT/PATCH no fluxo monitorado. | Mudanças de UI/worker/exportação; exige build e Chrome instalado, usa porta 3010. |
 | `npm run test:memory` | Sincronização, read-back, conflito, preservação de notas pessoais e caminhos inválidos em fixture temporária. | Mudanças no sincronizador ou manifesto. |
 | `npm run memory:check-docs` | Notas, metadados, links e integridade do Canvas sem escrever no vault. | Toda alteração de documentação. |
 | `npm run memory:check` | Compara vault com a projeção atual, sem escrever. | Após sincronizar ou ao retomar o trabalho. |
