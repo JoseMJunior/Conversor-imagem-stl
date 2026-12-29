@@ -65,7 +65,7 @@
       "y": 400,
       "width": 470,
       "height": 260,
-      "text": "## UI e decodificação\nContornoStudio.tsx + image.ts\nQR: app/qr-code/page.tsx + core/pix.ts\n\nUpload/drop e Canvas RGBA até 2048 px\nTexto ou BR Code Pix → qrcode → PNG/SVG\nQR raster → worker para STL\nIDs invalidam exportações antigas"
+      "text": "## UI e decodificação\nContornoStudio.tsx + image.ts\nQR: app/qr-code/page.tsx + core/pix.ts\nTelefone: core/phone.ts + tabela DDI local\nUpload/drop e Canvas RGBA até 2048 px\nTexto ou BR Code Pix → qrcode → PNG/SVG\nQR raster → worker para STL\nIDs invalidam exportações antigas"
     },
     {
       "id": "2000000000000002",

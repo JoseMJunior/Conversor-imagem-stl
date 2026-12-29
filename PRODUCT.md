@@ -12,7 +12,7 @@ Contorno Studio é um conversor web de logos e desenhos para SVG em uma cor ou S
 
 A ferramenta também oferece uma rota de QR Code: o usuário informa texto ou link e baixa PNG, SVG ou STL com os módulos em relevo sobre uma placa.
 
-Para pagamentos, a opção **Pix com chave** recebe tipo de chave (CPF, CNPJ, e-mail, telefone ou aleatória), chave, nome e cidade do recebedor e valor opcional. Gera um QR Pix estático e o Pix Copia e Cola correspondente. Colar somente uma chave no modo texto produz um QR de texto; nesse modo, pagamentos exigem o Pix Copia e Cola completo do banco. O site verifica formatos locais; cadastro, titularidade e pagamento são conferidos pelo banco.
+Para pagamentos, a opção **Pix com chave** recebe tipo de chave (CPF, CNPJ, e-mail, telefone ou aleatória), chave e valor opcional. Em telefone, o usuário seleciona país/DDI e informa o número com DDD; Brasil (+55) é o padrão. Nome e cidade não são solicitados no formulário. Gera um QR Pix estático e o Pix Copia e Cola correspondente. Colar somente uma chave no modo texto produz um QR de texto; nesse modo, pagamentos exigem o Pix Copia e Cola completo do banco. O site verifica formatos locais; cadastro, titularidade e pagamento são conferidos pelo banco.
 
 ## Fluxo e limites
 
@@ -31,7 +31,8 @@ Imagens acima de 2.048 pixels no maior lado são reduzidas proporcionalmente, co
 - Exportação bloqueada enquanto o resultado não corresponde à imagem e às opções atuais.
 - Sem base, partes soltas mantêm suas posições no mesmo arquivo. A prévia não pode alterar a malha original exportada.
 - QR Codes e seus arquivos são gerados no navegador; o STL usa módulos escuros em relevo e uma placa plana.
-- QR Pix é estático, sem registro de chave ou confirmação de recebimentos no site. Nome/cidade são obrigatórios, valor vazio permite preenchimento pelo pagador. Dados não são persistidos.
+- QR Pix é estático, sem registro de chave ou confirmação de recebimentos no site. Nome/cidade permanecem no payload como campos técnicos neutros; valor vazio permite preenchimento pelo pagador. Dados não são persistidos.
+- O seletor DDI contém uma tabela local de países e territórios; bandeira, nome em português e código numérico identificam as opções. A lista não faz consultas de rede durante o uso.
 - QR impresso em 3D requer contraste entre base clara e módulos escuros e conferência de leitura da peça; relevo sozinho não garante leitura.
 - Falta de WebGL limita a prévia; contorno e exportação devem continuar disponíveis.
 

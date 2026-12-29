@@ -3,8 +3,8 @@ export type PixKeyType = 'cpf' | 'cnpj' | 'email' | 'phone' | 'random'
 export interface PixInput {
   keyType: PixKeyType
   key: string
-  name: string
-  city: string
+  name?: string
+  city?: string
   amount?: string
 }
 
@@ -64,8 +64,10 @@ function normalizeKey(type: PixKeyType, value: string): string {
 /** Static Pix BR Code. Key registration/ownership is checked by the payer's bank. */
 export function buildPixPayload(input: PixInput): string {
   const key = normalizeKey(input.keyType, input.key)
-  const name = receiver(input.name, 'Nome do recebedor', 25)
-  const city = receiver(input.city, 'Cidade', 15)
+  // Keep mandatory EMV fields even when the form collects only a Pix key.
+  // The payer's bank obtains the beneficiary name from DICT, not field 59.
+  const name = receiver(input.name?.trim() || 'PIX', 'Nome do recebedor', 25)
+  const city = receiver(input.city?.trim() || 'NAO INFORMADO', 'Cidade', 15)
   let amountField = ''
   const amount = input.amount?.trim()
   if (amount) {

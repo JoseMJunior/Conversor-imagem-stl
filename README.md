@@ -14,7 +14,7 @@ No celular, o botão Ajustes abre os controles. Na prévia 3D, arraste para gira
 
 Para criar um QR Code, escolha **Gerar QR Code** no cabeçalho da ferramenta. Digite um texto ou link e baixe o resultado como PNG, SVG ou STL com placa plana e módulos em relevo. A geração também ocorre no navegador.
 
-Para receber Pix, selecione **Pix com chave**, informe o tipo e a chave cadastrada no banco, nome e cidade do recebedor. O valor é opcional: em branco, o pagador informa. Gere o código e baixe PNG/SVG/STL ou selecione o **Pix Copia e Cola gerado** para copiar. No modo texto também é possível colar um Pix Copia e Cola completo emitido pelo banco; somente a chave avulsa nesse campo gera um QR de texto e não um pagamento. O site não consulta o cadastro da chave. Confira o recebedor no aplicativo bancário. Para STL impresso, use base clara e módulos escuros e confira a leitura antes da produção final.
+Para receber Pix, selecione **Pix com chave**, informe o tipo e a chave cadastrada no banco. Para telefone, escolha **País / DDI** na lista e digite o número com DDD; Brasil (+55) já vem selecionado. Não é necessário informar nome ou cidade. O valor é opcional: em branco, o pagador informa. Gere o código e baixe PNG/SVG/STL ou selecione o **Pix Copia e Cola gerado** para copiar. No modo texto também é possível colar um Pix Copia e Cola completo emitido pelo banco; somente a chave avulsa nesse campo gera um QR de texto e não um pagamento. O site não consulta o cadastro da chave. Confira o recebedor no aplicativo bancário. Para STL impresso, use base clara e módulos escuros e confira a leitura antes da produção final.
 
 ## Privacidade e geometria
 

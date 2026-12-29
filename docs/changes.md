@@ -8,6 +8,17 @@ invalidate_when: "Novas alterações ou verificações tornarem o estado abaixo 
 
 # Histórico
 
+## 2026-12-28 — País/DDI em lista e formulário Pix simplificado
+
+- Pedido: escolher DDI em uma lista e deixar de solicitar nome/cidade do recebedor. Adicionado seletor com bandeira, nome e DDI para 246 países/territórios, com Brasil (+55) como padrão. O usuário informa o número nacional com DDD; país/DDI e número ficam lado a lado na tela móvel.
+- Tabela factual local em `src/shared/phone-countries.ts`, extraída dos metadados geográficos Google libphonenumber e conferida com referência ITU (inclui complemento TF/+262; exclui entidades globais de serviço). Sem dependência nova ou consulta em runtime. A primeira consulta no sandbox falhou por DNS; consulta com rede autorizada concluiu.
+- `src/core/phone.ts` compõe o telefone internacional, preserva zeros significativos e não duplica um DDI já colado. DDI explícito incompatível com o país e números inválidos geram mensagem; trocar país invalida downloads anteriores.
+- Nome e cidade retirados da UI e opcionais no contrato interno. O BR Code mantém campos 59/60 com `PIX`/`NAO INFORMADO` quando ausentes, sem inventar titular ou localização. O nome real apresentado ao pagador depende da consulta do banco à chave; sem validação bancária ou impressão física nesta entrega.
+- `npm test`: 57 testes passaram (saída 0); Vitest emitiu o aviso já observado sobre fechamento dos servidores Vite após timeout. `npm run typecheck`: sem erros. `npm run build`: produção concluída com rota `/qr-code` e tipos conferidos.
+- `npm run test:e2e`: passou, incluindo `pix-ddi-br-pt-and-mobile`, `pix-neutral-fields-and-svg`, `pix-stl` e invalidação por edição/país; sem erros de página e sem uploads no fluxo monitorado. Captura `07-pix-ddi-mobile.png` inspecionada: seletor/número alinhados, nome/cidade ausentes e nenhuma rolagem horizontal. Bandeiras emoji podem aparecer como letras regionais no Windows; nome e código permanecem visíveis.
+- `git diff --check`: sem erros. Documentos donos, memória e Canvas atualizados; `memory:check-docs` conferiu os 10 arquivos. `memory:sync` atualizou e releu 7 arquivos gerenciados no vault; `memory:check` confirmou 0 diferenças. O registro destes resultados também foi sincronizado e conferido ao final; nenhum resultado antigo foi renovado por essa cópia.
+- Sem commit, push ou deploy.
+
 ## 2026-12-28 — QR Pix com chave e dados de pagamento
 
 - Relato: chave Pix colocada em texto/link não foi reconhecida pelo banco. Inspeção confirmou `QRCode.toDataURL` recebendo a chave como texto puro. Consultados os manuais de Padrões para Iniciação do Pix (§2.6) e BR Code (§2.1) do Banco Central.

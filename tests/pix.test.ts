@@ -65,7 +65,15 @@ describe('QR Pix estático', () => {
     expect(() => buildPixPayload({ ...example, keyType, key })).toThrow()
   })
 
-  it.each([{ name: '' }, { city: '' }, { name: 'A'.repeat(26) }, { city: 'A'.repeat(16) }, { name: '🧩' }])('rejeita campos do recebedor inválidos: %j', (patch) => {
+  it.each([{ name: 'A'.repeat(26) }, { city: 'A'.repeat(16) }, { name: '🧩' }])('rejeita campos do recebedor inválidos: %j', (patch) => {
     expect(() => buildPixPayload({ ...example, ...patch })).toThrow()
+  })
+
+  it.each([{}, { name: '', city: '' }, { name: ' ', city: ' ' }])('permite só a chave e preserva os campos EMV obrigatórios: %j', (patch) => {
+    const result = fields(buildPixPayload({ keyType: 'random', key: example.key, ...patch }))
+    expect(result['59']).toBe('PIX')
+    expect(result['60']).toBe('NAO INFORMADO')
+    expect(fields(result['26'])['01']).toBe(example.key)
+    expect(result['63']).toHaveLength(4)
   })
 })

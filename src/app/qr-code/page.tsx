@@ -8,13 +8,17 @@ import { DEFAULT_OPTIONS } from '../../shared/types'
 import type { ConversionResult, WorkerResponse } from '../../shared/types'
 import { buildPixPayload } from '../../core/pix'
 import type { PixInput, PixKeyType } from '../../core/pix'
+import { countryFlag, internationalPhone } from '../../core/phone'
+import { PHONE_COUNTRIES } from '../../shared/phone-countries'
 
 const qrOptions = { errorCorrectionLevel: 'M' as const, margin: 4, color: { dark: '#000000', light: '#ffffff' } }
+const phoneCountries = [...PHONE_COUNTRIES].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
 
 export default function QrCodePage() {
   const [value, setValue] = useState('')
   const [mode, setMode] = useState<'text' | 'pix'>('text')
-  const [pix, setPix] = useState<PixInput>({ keyType: 'cpf', key: '', name: '', city: '', amount: '' })
+  const [pix, setPix] = useState<PixInput>({ keyType: 'cpf', key: '', amount: '' })
+  const [phoneCountry, setPhoneCountry] = useState('BR')
   const [payload, setPayload] = useState('')
   const [width, setWidth] = useState(100)
   const [thickness, setThickness] = useState(3)
@@ -55,7 +59,7 @@ export default function QrCodePage() {
     setBusy(true); setError(''); setNotice(''); setResult(null)
     const id = ++sequence.current
     try {
-      const text = mode === 'pix' ? buildPixPayload(pix) : value.trim()
+      const text = mode === 'pix' ? buildPixPayload({ ...pix, key: pix.keyType === 'phone' ? internationalPhone(phoneCountry, pix.key) : pix.key }) : value.trim()
       if (!text) throw new Error('Digite um texto ou link para gerar o QR Code.')
       const modules = QRCode.create(text, { errorCorrectionLevel: 'M' }).modules.size
       const dataUrl = await QRCode.toDataURL(text, { ...qrOptions, scale: 8 })
@@ -99,10 +103,13 @@ export default function QrCodePage() {
             <small>Para uma chave Pix avulsa, selecione “Pix com chave”. Colar só a chave aqui gera um QR de texto, que o banco não reconhece como pagamento.</small>
           </> : <div className="qr-pix-fields">
             <div className="select-field"><label htmlFor="pix-key-type">Tipo de chave Pix</label><select id="pix-key-type" value={pix.keyType} onChange={(event) => { invalidate(); setPix((current) => ({ ...current, keyType: event.target.value as PixKeyType, key: '' })) }}><option value="cpf">CPF</option><option value="cnpj">CNPJ</option><option value="email">E-mail</option><option value="phone">Telefone</option><option value="random">Chave aleatória</option></select></div>
-            <label className="qr-input-label">Chave Pix<input value={pix.key} onChange={(event) => changePix('key', event.target.value)} placeholder={pix.keyType === 'phone' ? '+5511999999999' : 'Chave cadastrada no seu banco'} maxLength={90} spellCheck={false} autoCapitalize="none" /></label>
-            {pix.keyType === 'phone' ? <small>Inclua + e o código do país: +55 para o Brasil.</small> : null}
-            <label className="qr-input-label">Nome do recebedor<input value={pix.name} onChange={(event) => changePix('name', event.target.value)} placeholder="Nome ou razão social" maxLength={25} /></label>
-            <label className="qr-input-label">Cidade do recebedor<input value={pix.city} onChange={(event) => changePix('city', event.target.value)} placeholder="Ex.: São Paulo" maxLength={15} /></label>
+            {pix.keyType === 'phone' ? <>
+              <div className="qr-phone-row">
+                <div className="select-field"><label htmlFor="pix-phone-country">País / DDI</label><select id="pix-phone-country" value={phoneCountry} onChange={(event) => { invalidate(); setPhoneCountry(event.target.value) }}>{phoneCountries.map((country) => <option key={country.region} value={country.region}>{countryFlag(country.region)} +{country.dialCode} · {country.name}</option>)}</select></div>
+                <label className="qr-input-label">Telefone com DDD<input type="tel" inputMode="tel" autoComplete="tel-national" value={pix.key} onChange={(event) => changePix('key', event.target.value)} placeholder="(11) 99999-9999" maxLength={35} /></label>
+              </div>
+              <small>Digite DDD e telefone. O DDI vem do país selecionado.</small>
+            </> : <label className="qr-input-label">Chave Pix<input value={pix.key} onChange={(event) => changePix('key', event.target.value)} placeholder="Chave cadastrada no seu banco" maxLength={90} spellCheck={false} autoCapitalize="none" /></label>}
             <label className="qr-input-label">Valor do Pix (opcional)<input value={pix.amount} onChange={(event) => changePix('amount', event.target.value)} placeholder="Ex.: 25,50" inputMode="decimal" maxLength={13} /></label>
             <small>Deixe o valor em branco para o pagador preencher. O banco consulta a chave cadastrada para identificar o recebedor.</small>
           </div>}
@@ -111,7 +118,7 @@ export default function QrCodePage() {
           <small>A largura é a do desenho. A placa acrescenta uma borda livre ao redor do QR Code.</small>
           {error ? <p className="qr-error" role="alert">{error}</p> : null}
           {notice ? <p className="qr-notice" role="status"><Check size={14} />{notice}</p> : null}
-          <button className="button primary qr-generate" onClick={generate} disabled={busy || (mode === 'text' ? !value.trim() : !pix.key.trim() || !pix.name.trim() || !pix.city.trim())}>{busy ? <LoaderCircle size={16} className="spin" /> : <QrCode size={16} />}Gerar QR Code</button>
+          <button className="button primary qr-generate" onClick={generate} disabled={busy || (mode === 'text' ? !value.trim() : !pix.key.trim())}>{busy ? <LoaderCircle size={16} className="spin" /> : <QrCode size={16} />}Gerar QR Code</button>
           <div className="privacy-note"><ShieldCheck size={17} /><span>Seu conteúdo é processado somente neste navegador.</span></div>
         </section>
         <section className="qr-preview-card" aria-label="Prévia e downloads">

@@ -62,4 +62,12 @@ invalidate_when: "Mudarem buffers, loader WASM, pipeline, política de privacida
 - `evidence`: geração genérica codifica texto; Pix estático monta BR Code completo e tem regressão pelo vetor público fictício do Banco Central, inclusive CRC `1D3D`. O histórico informa a execução real dos checks.
 - `last_verified`: 2026-12-28 por inspeção e testes locais; sem validação em aplicativo bancário ou impressora.
 - `invalidate_when`: mudar campos Pix/CRC, normalização, biblioteca QR ou controle de resultados atuais.
-- Regra: nunca tratar CPF, telefone, e-mail ou chave aleatória isolados como QR de pagamento. Usar o modo Pix com nome/cidade ou o Pix Copia e Cola completo; verificar cadastro no banco. Ao editar, invalidar PNG, SVG e STL e ignorar respostas de gerações antigas.
+- Regra: nunca tratar CPF, telefone, e-mail ou chave aleatória isolados como QR de pagamento. Usar o modo Pix (que completa os campos EMV) ou o Pix Copia e Cola completo; verificar cadastro no banco. Ao editar, invalidar PNG, SVG e STL e ignorar respostas de gerações antigas.
+
+## DDI e campos ocultos do Pix têm contratos distintos
+
+- `source`: `src/core/phone.ts`, `src/shared/phone-countries.ts`, `src/core/pix.ts`, `tests/phone.test.ts`, `tests/pix.test.ts`.
+- `evidence`: país selecionado fornece o prefixo; colagem de telefone internacional compatível não duplica DDI. Nome/cidade ausentes usam `PIX` e `NAO INFORMADO` nos campos 59/60, mantendo a estrutura BR Code.
+- `last_verified`: 2026-12-28 por inspeção; execuções e seus limites registrados no histórico.
+- `invalidate_when`: mudar tabela de países, composição do telefone, campos técnicos EMV ou identificação bancária.
+- Regra: retirar campos do formulário não significa apagar TLVs obrigatórios do QR. Não inventar titular/cidade nem afirmar consulta bancária; o banco identifica o recebedor. Preservar zeros nacionais e códigos compartilhados; mudança de DDI invalida os arquivos anteriores.
