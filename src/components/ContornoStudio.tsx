@@ -1,7 +1,8 @@
 'use client'
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { ArrowDownToLine, ArrowRight, Box, Check, ChevronRight, CircleHelp, FileImage, Focus, ImagePlus, Layers3, LoaderCircle, MousePointer2, PenTool, RotateCcw, ShieldCheck, SlidersHorizontal, Upload, X } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowDownToLine, ArrowRight, Box, Check, ChevronRight, CircleHelp, FileImage, Focus, ImagePlus, Layers3, LoaderCircle, MousePointer2, PenTool, QrCode, RotateCcw, ShieldCheck, SlidersHorizontal, Upload, X } from 'lucide-react'
 import { DEFAULT_OPTIONS } from '../shared/types'
 import type { ConversionOptions, ConversionResult, ExportFormat, ImageFile, WorkerResponse } from '../shared/types'
 import { loadImage } from './image'
@@ -189,7 +190,7 @@ export default function App() {
         <div className="privacy-note"><ShieldCheck size={17} /><span>Sua imagem fica com você.<br />Tudo acontece neste computador.</span></div>
       </aside>
       <main className="workspace">
-        <div className="workspace-heading"><div><div className="eyebrow"><span /> DO PIXEL AO OBJETO</div><h1>Da imagem à matéria<span>.</span></h1><p>Transforme suas ideias em formas que você pode criar.</p></div><button className="button secondary" onClick={openImage} disabled={loading}><Upload size={16} />Abrir imagem</button></div>
+        <div className="workspace-heading"><div><div className="eyebrow"><span /> DO PIXEL AO OBJETO</div><h1>Da imagem à matéria<span>.</span></h1><p>Transforme suas ideias em formas que você pode criar.</p></div><div className="workspace-heading-actions"><Link className="button secondary" href="/qr-code"><QrCode size={16} />Gerar QR Code</Link><button className="button secondary" onClick={openImage} disabled={loading}><Upload size={16} />Abrir imagem</button></div></div>
         {help ? <div className="help-card"><div><strong>Um contorno. Duas possibilidades.</strong><p>Use logos com fundo uniforme ou transparente. Ajuste a seleção na aba Contorno. SVG guarda o desenho em uma cor; STL adiciona espessura para impressão 3D. Letras separadas podem ser unidas pela base. Arraste o modelo para girar, role para aproximar e dê dois cliques para centralizar.</p><p>O tamanho é calculado a partir do desenho, sem as bordas vazias da imagem. No fatiador, use milímetros.</p></div><button className="icon-button" aria-label="Fechar ajuda" onClick={() => setHelp(false)}><X size={17} /></button></div> : null}
         {error ? <div role="alert" className="message error"><span>{error}</span><button className="icon-button" aria-label="Fechar mensagem" onClick={() => setError('')}><X size={15} /></button></div> : null}
         {notice ? <div role="status" className="message success"><Check size={16} /><span>{notice}</span></div> : null}

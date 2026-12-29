@@ -42,3 +42,7 @@ Thumbs.db
 Desktop.ini
 *.swp
 *~
+
+# Personal Obsidian destination; keep portable example tracked
+.memory.local.json
+.obsidian/

@@ -1,0 +1,226 @@
+{
+  "nodes": [
+    {
+      "id": "0000000000000001",
+      "type": "group",
+      "x": -40,
+      "y": -40,
+      "width": 1690,
+      "height": 300,
+      "label": "Hospedagem e entrada — não recebe a imagem",
+      "color": "5"
+    },
+    {
+      "id": "0000000000000002",
+      "type": "group",
+      "x": -40,
+      "y": 340,
+      "width": 1690,
+      "height": 840,
+      "label": "Navegador do usuário — processamento local",
+      "color": "4"
+    },
+    {
+      "id": "0000000000000003",
+      "type": "group",
+      "x": -40,
+      "y": 1260,
+      "width": 1690,
+      "height": 560,
+      "label": "Referência viva — consultar antes de editar",
+      "color": "6"
+    },
+    {
+      "id": "1000000000000001",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 470,
+      "height": 210,
+      "text": "# Contorno Studio\nImagem → contorno → SVG ou STL\n\nNext.js + React + TypeScript + Tailwind\nSite: contorno-studio.vercel.app\nDetalhes em [[Produto]] e [[Arquitetura]].",
+      "color": "5"
+    },
+    {
+      "id": "1000000000000002",
+      "type": "text",
+      "x": 550,
+      "y": 0,
+      "width": 470,
+      "height": 210,
+      "text": "## Next.js / Vercel\nEntrega HTML, JS, CSS e WASM.\n\nSem API de conversão, banco ou login.\npostinstall/build: prepare-wasm.mjs\nNão presumir que HEAD esteja publicado."
+    },
+    {
+      "id": "1000000000000003",
+      "type": "text",
+      "x": 1100,
+      "y": 0,
+      "width": 470,
+      "height": 210,
+      "text": "## Arquivo e ajustes\nPNG / JPG / WebP até 50 MB\nLargura em mm e proporção preservada\nContorno em uma cor\nBase opcional somente no STL"
+    },
+    {
+      "id": "2000000000000001",
+      "type": "text",
+      "x": 0,
+      "y": 400,
+      "width": 470,
+      "height": 260,
+      "text": "## UI e decodificação\nContornoStudio.tsx + image.ts\n\nUpload/drop e Canvas RGBA\nRedução proporcional até 2048 px\nOriginal, vetor e prévia 3D\nDebounce 220 ms; exportação só atualizada"
+    },
+    {
+      "id": "2000000000000002",
+      "type": "text",
+      "x": 550,
+      "y": 400,
+      "width": 470,
+      "height": 260,
+      "text": "## Web Worker\nconversion.worker.ts\n\nRequisições e respostas com id\nInicializa Manifold sob demanda\nLoader/WASM na mesma origem\nFalha de download permite nova tentativa"
+    },
+    {
+      "id": "2000000000000003",
+      "type": "text",
+      "x": 1100,
+      "y": 400,
+      "width": 470,
+      "height": 260,
+      "text": "## Geometria\ncore/convert.ts\n\nd3-contour → polígonos e furos\nEvenOdd + simplificação + filtro de área\nEscala → extrusão → união com base\nManifold: sólido válido + buffers copiados"
+    },
+    {
+      "id": "2000000000000004",
+      "type": "text",
+      "x": 0,
+      "y": 800,
+      "width": 470,
+      "height": 300,
+      "text": "## Contrato compartilhado\nshared/types.ts\n\nConversionOptions, RasterImage\nWorkerRequest / WorkerResponse\nConversionResult: svg, positions, indices,\nwidth, height, totalHeight, parts, holes,\ntriangles, volume, detectedMode\n\nSem rede para transportar imagens."
+    },
+    {
+      "id": "2000000000000005",
+      "type": "text",
+      "x": 550,
+      "y": 800,
+      "width": 470,
+      "height": 300,
+      "text": "## Prévia e SVG\nPreview3D.tsx + resultado SVG\n\nThree.js, câmera e OrbitControls\nVetor com fill-rule evenodd\nGeometria visual copia os buffers\nDescartar recursos WebGL e object URLs\nSem WebGL: preservar download/contorno"
+    },
+    {
+      "id": "2000000000000006",
+      "type": "text",
+      "x": 1100,
+      "y": 800,
+      "width": 470,
+      "height": 300,
+      "text": "## Download STL / SVG\ncore/export.ts + Blob local\n\nSTLExporter binário; coordenadas em mm\nPrévia não altera o arquivo\nPlaca une partes com operação booleana\nSVG contém apenas o desenho\nNada enviado a uma API de conversão",
+      "color": "4"
+    },
+    {
+      "id": "3000000000000001",
+      "type": "file",
+      "file": "Memoria duravel.md",
+      "x": 0,
+      "y": 1320,
+      "width": 470,
+      "height": 420
+    },
+    {
+      "id": "3000000000000002",
+      "type": "file",
+      "file": "Qualidade.md",
+      "x": 550,
+      "y": 1320,
+      "width": 470,
+      "height": 420
+    },
+    {
+      "id": "3000000000000003",
+      "type": "file",
+      "file": "Operacao e memoria.md",
+      "x": 1100,
+      "y": 1320,
+      "width": 470,
+      "height": 420
+    }
+  ],
+  "edges": [
+    {
+      "id": "4000000000000001",
+      "fromNode": "1000000000000001",
+      "toNode": "1000000000000002",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "hospedagem"
+    },
+    {
+      "id": "4000000000000002",
+      "fromNode": "1000000000000003",
+      "toNode": "2000000000000001",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "abrir localmente"
+    },
+    {
+      "id": "4000000000000003",
+      "fromNode": "1000000000000002",
+      "toNode": "2000000000000002",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "assets JS/WASM"
+    },
+    {
+      "id": "4000000000000004",
+      "fromNode": "2000000000000001",
+      "toNode": "2000000000000002",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "raster + opções + id"
+    },
+    {
+      "id": "4000000000000005",
+      "fromNode": "2000000000000002",
+      "toNode": "2000000000000003",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "convert()"
+    },
+    {
+      "id": "4000000000000006",
+      "fromNode": "2000000000000003",
+      "toNode": "2000000000000004",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "ConversionResult"
+    },
+    {
+      "id": "4000000000000007",
+      "fromNode": "2000000000000004",
+      "toNode": "2000000000000005",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "buffers isolados / SVG"
+    },
+    {
+      "id": "4000000000000008",
+      "fromNode": "2000000000000004",
+      "toNode": "2000000000000006",
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "label": "exportação"
+    },
+    {
+      "id": "4000000000000009",
+      "fromNode": "2000000000000006",
+      "toNode": "3000000000000002",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "testes de regressão"
+    },
+    {
+      "id": "400000000000000a",
+      "fromNode": "3000000000000001",
+      "toNode": "3000000000000003",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "atualizar e sincronizar"
+    }
+  ]
+}

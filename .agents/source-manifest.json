@@ -1,0 +1,38 @@
+{
+  "upstream": "https://github.com/obsidianmd/obsidian-skills",
+  "copied_from": "local agentes toolkit",
+  "copied_on": "2026-12-28",
+  "license": "MIT",
+  "files": [
+    {
+      "file": "skills/json-canvas/SKILL.md",
+      "source": "skills/json-canvas/SKILL.md",
+      "sha256": "dddf96356b485e2c4fe10e2fc99f5a7f371b9ed4ec0c07c754df4c7cba486eda"
+    },
+    {
+      "file": "skills/json-canvas/references/EXAMPLES.md",
+      "source": "skills/json-canvas/references/EXAMPLES.md",
+      "sha256": "c6fce2e043f98d5bf3c52662a0261aa3e12d5eabbb37585e3c4c52a968b109a1"
+    },
+    {
+      "file": "skills/obsidian-markdown/SKILL.md",
+      "source": "skills/obsidian-markdown/SKILL.md",
+      "sha256": "611f1bf68c65567b844efd9dff3e87cc989717134c085b786fe208b8ead51682"
+    },
+    {
+      "file": "skills/obsidian-markdown/references/CALLOUTS.md",
+      "source": "skills/obsidian-markdown/references/CALLOUTS.md",
+      "sha256": "3b8f63c90f692ac40e6989fda2ab2fed3bb482ff515176b40d18dac8402e516b"
+    },
+    {
+      "file": "skills/obsidian-markdown/references/EMBEDS.md",
+      "source": "skills/obsidian-markdown/references/EMBEDS.md",
+      "sha256": "d9f9f485ded6a32b4d76e59eaddc442bd09faf851d755f052759fc9ab1a25b2c"
+    },
+    {
+      "file": "skills/obsidian-markdown/references/PROPERTIES.md",
+      "source": "skills/obsidian-markdown/references/PROPERTIES.md",
+      "sha256": "627a910e0c65fe15d0264dab8ef138df5c8bebaec0e73b161431ff0d5580a57a"
+    }
+  ]
+}

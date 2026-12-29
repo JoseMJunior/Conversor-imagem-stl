@@ -12,6 +12,8 @@ Aplicação web em Next.js 16, Tailwind CSS 4 e TypeScript para transformar logo
 
 No celular, o botão Ajustes abre os controles. Na prévia 3D, arraste para girar, aproxime com o gesto de pinça e dê dois cliques para centralizar.
 
+Para criar um QR Code, escolha **Gerar QR Code** no cabeçalho da ferramenta. Digite um texto ou link e baixe o resultado como PNG, SVG ou STL com placa plana e módulos em relevo. A geração também ocorre no navegador.
+
 ## Privacidade e geometria
 
 As imagens são processadas no navegador, em um Web Worker, sem envio para servidor. O carregamento inicial do site e do motor WebAssembly exige internet. Não há conta, banco de dados, telemetria ou serviço de IA.
@@ -57,3 +59,18 @@ O código, as configurações e package-lock.json são versionados. Dependência
 - scripts/prepare-wasm.mjs: empacotamento dos arquivos WebAssembly.
 
 A aplicação requer um navegador moderno com WebAssembly. A prévia 3D usa WebGL; quando indisponível, o contorno e os downloads continuam disponíveis. A geração extruda contornos de logos e desenhos; fotografias podem precisar de uma preparação do fundo.
+
+## Arquitetura, agentes e memória
+
+Comece por [AGENTS.md](AGENTS.md) e pelo [índice da documentação](docs/index.md). O escopo está em [PRODUCT.md](PRODUCT.md), os módulos e contratos em [docs/architecture.md](docs/architecture.md), e as lições duráveis em [docs/memory.md](docs/memory.md).
+
+A documentação canônica é versionada neste repositório. O vault Obsidian `image to stl` recebe notas e um mapa Canvas por sincronização explícita. Configure o caminho absoluto em `.memory.local.json` usando `.memory.local.example.json` como referência. Essa configuração pessoal fica fora do Git e do deploy.
+
+```sh
+npm run memory:check-docs
+npm run test:memory
+npm run memory:sync
+npm run memory:check
+```
+
+A cada atualização, edite as notas afetadas, registre os checks reais em `docs/changes.md` e sincronize o vault. Edições manuais divergentes em notas gerenciadas interrompem a sincronização para reconciliação; notas pessoais e configurações existentes são preservadas. Veja o [procedimento completo](docs/setup.md) e a [seleção da base de agentes](docs/agents.md). Não há watcher residente ou hook de Git; as dependências ficam declaradas no manifesto npm.

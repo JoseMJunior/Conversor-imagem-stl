@@ -1,0 +1,15 @@
+{
+  "project": "image-to-stl",
+  "files": [
+    { "source": "docs/index.md", "target": "Inicio.md" },
+    { "source": "PRODUCT.md", "target": "Produto.md" },
+    { "source": "docs/architecture.md", "target": "Arquitetura.md" },
+    { "source": "docs/decisions.md", "target": "Decisoes.md" },
+    { "source": "docs/quality.md", "target": "Qualidade.md" },
+    { "source": "docs/setup.md", "target": "Operacao e memoria.md" },
+    { "source": "docs/memory.md", "target": "Memoria duravel.md" },
+    { "source": "docs/agents.md", "target": "Agentes.md" },
+    { "source": "docs/changes.md", "target": "Historico.md" },
+    { "source": "docs/architecture.canvas", "target": "Arquitetura.canvas" }
+  ]
+}

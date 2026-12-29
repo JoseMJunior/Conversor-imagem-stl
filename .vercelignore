@@ -19,3 +19,8 @@ blob-report
 *.key
 *.p12
 *.pfx
+.memory.local.json
+.agents
+docs
+AGENTS.md
+PRODUCT.md

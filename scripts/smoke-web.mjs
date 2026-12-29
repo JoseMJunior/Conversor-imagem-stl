@@ -148,10 +148,27 @@ try {
   await recoveryPage.getByText('Prévia atualizada', { exact: true }).waitFor({ timeout: 30000 })
   assert.equal(await recoveryPage.getByRole('button', { name: 'Salvar STL' }).isEnabled(), true)
   await recoveryContext.close()
+  await page.goto(`${site}/qr-code`)
+  await page.getByRole('heading', { name: /Seu dado, em três formatos/ }).waitFor()
+  await page.getByLabel('Texto ou link').fill('https://example.com/qr-local')
+  await page.getByRole('button', { name: 'Gerar QR Code' }).click()
+  await page.getByRole('img', { name: 'Prévia do QR Code gerado' }).waitFor()
+  await page.getByRole('button', { name: 'STL', exact: true }).waitFor()
+  const qrPngDownload = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'PNG', exact: true }).click()
+  assert.ok((await qrPngDownload).suggestedFilename().endsWith('.png'))
+  const qrSvgDownload = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'SVG', exact: true }).click()
+  const qrSvg = await qrSvgDownload
+  assert.ok(qrSvg.suggestedFilename().endsWith('.svg'))
+  const qrStlDownload = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'STL', exact: true }).click()
+  const qrStl = await qrStlDownload
+  assert.ok(qrStl.suggestedFilename().endsWith('.stl'))
   assert.deepEqual(errors, [])
   assert.deepEqual(uploads, [], 'Imagens e modelos devem permanecer no navegador')
   const report = { site, framework: 'Next.js', errors, uploads, stlBytes: stl.length, svgBytes: svg.length,
-    checks: ['example', 'png-jpg-webp-upload', 'downsample', 'alpha-and-holes', 'dimensions', 'base', 'download-stl-roundtrip', 'stable-export-coordinates', 'download-svg', 'tabs', 'invalid-dimensions', 'corrupt-image', 'drag-drop', 'rotate-zoom', 'mobile', 'wasm-failure-recovery', 'no-image-network-uploads'] }
+    checks: ['example', 'png-jpg-webp-upload', 'downsample', 'alpha-and-holes', 'dimensions', 'base', 'download-stl-roundtrip', 'stable-export-coordinates', 'download-svg', 'tabs', 'invalid-dimensions', 'corrupt-image', 'drag-drop', 'rotate-zoom', 'mobile', 'wasm-failure-recovery', 'qr-png-svg-stl', 'no-image-network-uploads'] }
   await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2))
   console.log(JSON.stringify(report, null, 2))
 } finally {
